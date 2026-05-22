@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>HSE Puzzle Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg: #0D1117;
+  --bg2: #161B22;
+  --bg3: #1F2937;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.15);
+  --text: #E6EDF3;
+  --text2: #8B949E;
+  --text3: #6E7681;
+  --green: #3FB950;
+  --green-bg: rgba(63,185,80,0.12);
+  --blue: #58A6FF;
+  --blue-bg: rgba(88,166,255,0.12);
+  --orange: #F0883E;
+  --orange-bg: rgba(240,136,62,0.12);
+  --red: #F85149;
+  --red-bg: rgba(248,81,73,0.12);
+  --yellow: #E3B341;
+  --yellow-bg: rgba(227,179,65,0.12);
+  --purple: #BC8CFF;
+  --purple-bg: rgba(188,140,255,0.12);
+  --radius: 10px;
+  --radius-lg: 16px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;line-height:1.6}
+h1,h2,h3{font-family:'Syne',sans-serif}
+
+/* NAV */
+nav{background:var(--bg2);border-bottom:1px solid var(--border);padding:0 2rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100}
+.nav-logo{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:10px}
+.nav-logo span{background:linear-gradient(135deg,var(--green),var(--blue));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.nav-score{display:flex;align-items:center;gap:1rem}
+.nav-score .badge{background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:5px 14px;font-size:13px;font-weight:500;color:var(--text2)}
+.nav-score .badge strong{color:var(--text)}
+#lives-display span{color:var(--red)}
+
+/* MAIN LAYOUT */
+main{max-width:900px;margin:0 auto;padding:2rem 1.5rem}
+
+/* HOME */
+.home-hero{text-align:center;padding:3rem 0 2rem}
+.home-hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;line-height:1.1;margin-bottom:1rem}
+.home-hero h1 em{font-style:normal;color:var(--green)}
+.home-hero p{color:var(--text2);font-size:16px;max-width:480px;margin:0 auto 2.5rem}
+
+.diff-row{display:flex;gap:.75rem;justify-content:center;margin-bottom:2.5rem;flex-wrap:wrap}
+.diff-btn{padding:8px 20px;border-radius:50px;border:1.5px solid var(--border2);background:transparent;color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s}
+.diff-btn:hover{border-color:var(--blue);color:var(--blue)}
+.diff-btn.active{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.diff-btn.easy.active{background:var(--green-bg);border-color:var(--green);color:var(--green)}
+.diff-btn.hard.active{background:var(--red-bg);border-color:var(--red);color:var(--red)}
+
+.mode-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;margin-bottom:2rem}
+.mode-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.75rem 1.5rem;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+.mode-card::before{content:'';position:absolute;inset:0;border-radius:var(--radius-lg);opacity:0;transition:opacity .25s}
+.mode-card.word::before{background:linear-gradient(135deg,var(--green-bg),transparent)}
+.mode-card.match::before{background:linear-gradient(135deg,var(--blue-bg),transparent)}
+.mode-card.jigsaw::before{background:linear-gradient(135deg,var(--purple-bg),transparent)}
+.mode-card:hover{border-color:var(--border2);transform:translateY(-3px)}
+.mode-card:hover::before{opacity:1}
+.mode-icon{font-size:36px;margin-bottom:1rem;display:block}
+.mode-card h3{font-size:18px;font-weight:700;margin-bottom:.35rem}
+.mode-card p{color:var(--text2);font-size:13px;margin-bottom:1rem}
+.mode-card .meta{display:flex;gap:.5rem;flex-wrap:wrap}
+.meta-tag{font-size:11px;padding:3px 10px;border-radius:50px;font-weight:500}
+.meta-tag.green{background:var(--green-bg);color:var(--green)}
+.meta-tag.blue{background:var(--blue-bg);color:var(--blue)}
+.meta-tag.orange{background:var(--orange-bg);color:var(--orange)}
+.meta-tag.purple{background:var(--purple-bg);color:var(--purple)}
+
+.high-scores{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:1.5rem}
+.high-scores h3{font-size:16px;font-weight:700;margin-bottom:1rem;color:var(--text2)}
+.hs-row{display:flex;justify-content:space-between;align-items:center;padding:.5rem 0;border-bottom:1px solid var(--border);font-size:14px}
+.hs-row:last-child{border-bottom:none}
+.hs-medal{font-size:16px;margin-right:.5rem}
+.hs-pts{color:var(--yellow);font-weight:600}
+
+/* GAME AREA */
+.game-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem;flex-wrap:wrap}
+.back-btn{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:7px 14px;color:var(--text2);font-family:'Space Grotesk',sans-serif;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.back-btn:hover{border-color:var(--border2);color:var(--text)}
+.game-header h2{font-size:22px;font-weight:700;flex:1}
+.timer-badge{display:flex;align-items:center;gap:6px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;padding:6px 14px;font-size:14px;font-weight:600;min-width:80px;justify-content:center}
+.timer-badge.warning{border-color:var(--orange);color:var(--orange);background:var(--orange-bg)}
+.timer-badge.danger{border-color:var(--red);color:var(--red);background:var(--red-bg);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.6}}
+.diff-badge{font-size:11px;padding:4px 12px;border-radius:50px;font-weight:600}
+.diff-badge.easy{background:var(--green-bg);color:var(--green)}
+.diff-badge.medium{background:var(--blue-bg);color:var(--blue)}
+.diff-badge.hard{background:var(--red-bg);color:var(--red)}
+
+.game-msg{padding:.75rem 1rem;border-radius:8px;margin-bottom:1rem;font-size:14px;min-height:44px;display:flex;align-items:center;gap:.5rem}
+.game-msg.info{background:var(--bg3);color:var(--text2)}
+.game-msg.success{background:var(--green-bg);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.game-msg.error{background:var(--red-bg);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+
+/* WORD SEARCH */
+.ws-wrap{display:flex;gap:1.5rem;flex-wrap:wrap}
+.ws-grid-wrap{flex:0 0 auto}
+.ws-grid{display:inline-grid;gap:2px;user-select:none}
+.ws-cell{width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;border-radius:5px;cursor:pointer;background:var(--bg2);border:1px solid var(--border);color:var(--text);transition:all .1s;letter-spacing:0}
+.ws-cell.selected{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.ws-cell.found{background:var(--green-bg);border-color:rgba(63,185,80,.4);color:var(--green)}
+.ws-side{flex:1;min-width:180px}
+.ws-words{display:flex;flex-direction:column;gap:.4rem;margin-bottom:1rem}
+.ws-word-item{display:flex;align-items:center;gap:.5rem;font-size:13px;color:var(--text2);padding:.35rem .5rem;border-radius:6px;transition:all .2s}
+.ws-word-item.found{color:var(--green);background:var(--green-bg)}
+.ws-word-item .check{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.ws-word-item.found .check{background:var(--green);border-color:var(--green);color:#000}
+.ws-word-item .hint-btn{margin-left:auto;background:var(--orange-bg);color:var(--orange);border:none;border-radius:4px;padding:2px 8px;font-size:11px;cursor:pointer;font-family:'Space Grotesk',sans-serif}
+.ws-hint-box{font-size:12px;color:var(--text2);background:var(--bg3);border-radius:6px;padding:.5rem .75rem;margin-top:.25rem;line-height:1.5}
+
+/* MATCHING */
+.match-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.match-col-label{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--text3);margin-bottom:.75rem;text-transform:uppercase}
+.match-cards{display:flex;flex-direction:column;gap:.5rem}
+.match-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:.75rem 1rem;cursor:pointer;font-size:13px;color:var(--text);transition:all .15s;min-height:56px;display:flex;align-items:center;line-height:1.4}
+.match-card:hover{border-color:var(--border2)}
+.match-card.selected{border-color:var(--blue);background:var(--blue-bg);color:var(--blue)}
+.match-card.matched{border-color:rgba(63,185,80,.3);background:var(--green-bg);color:var(--green);cursor:default}
+.match-card.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red);animation:shake .3s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+/* JIGSAW */
+.jigsaw-cols{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.jigsaw-label{font-size:11px;font-weight:600;letter-spacing:1px;color:var(--text3);margin-bottom:.75rem;text-transform:uppercase}
+.jigsaw-slots{display:flex;flex-direction:column;gap:.5rem}
+.jigsaw-slot{border:1.5px dashed var(--border2);border-radius:var(--radius);padding:.75rem 1rem;min-height:56px;display:flex;align-items:flex-start;flex-direction:column;gap:2px;cursor:pointer;transition:all .15s}
+.jigsaw-slot:hover{border-color:var(--blue)}
+.jigsaw-slot.filled-correct{border-style:solid;border-color:rgba(63,185,80,.4);background:var(--green-bg)}
+.jigsaw-slot.filled-wrong{border-style:solid;border-color:var(--red);background:var(--red-bg)}
+.slot-num{font-size:10px;font-weight:600;color:var(--text3);letter-spacing:.5px}
+.slot-text{font-size:13px;line-height:1.4}
+.jigsaw-slot.filled-correct .slot-text{color:var(--green)}
+.jigsaw-slot.filled-wrong .slot-text{color:var(--red)}
+.jigsaw-pieces{display:flex;flex-direction:column;gap:.5rem}
+.jigsaw-piece{padding:.7rem 1rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);font-size:13px;cursor:pointer;color:var(--text);transition:all .15s;line-height:1.4}
+.jigsaw-piece:hover{border-color:var(--border2)}
+.jigsaw-piece.selected-piece{background:var(--purple-bg);border-color:var(--purple);color:var(--purple)}
+.jigsaw-piece.placed{opacity:.3;pointer-events:none;text-decoration:line-through}
+
+/* RESULT */
+.result-screen{text-align:center;padding:3rem 1rem}
+.result-screen .trophy{font-size:64px;margin-bottom:1rem;display:block}
+.result-screen h2{font-size:32px;font-weight:800;margin-bottom:.5rem}
+.result-screen .final-score{font-size:48px;font-weight:800;color:var(--yellow);margin:1rem 0}
+.result-screen p{color:var(--text2);margin-bottom:2rem}
+.result-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;margin-bottom:2rem;max-width:500px;margin-left:auto;margin-right:auto}
+.result-stat{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;text-align:center}
+.result-stat .val{font-size:24px;font-weight:700;margin-bottom:.25rem}
+.result-stat .lbl{font-size:12px;color:var(--text2)}
+.result-btns{display:flex;gap:.75rem;justify-content:center;flex-wrap:wrap}
+.btn-primary{background:var(--green);color:#000;border:none;border-radius:8px;padding:10px 24px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-primary:hover{opacity:.85;transform:translateY(-1px)}
+.btn-secondary{background:var(--bg3);color:var(--text);border:1px solid var(--border2);border-radius:8px;padding:10px 24px;font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:500;cursor:pointer;transition:all .2s}
+.btn-secondary:hover{border-color:var(--border2);background:var(--bg2)}
+
+/* PROGRESS */
+.progress-bar-wrap{background:var(--bg3);border-radius:50px;height:6px;margin-bottom:1.5rem;overflow:hidden}
+.progress-bar-fill{height:100%;border-radius:50px;background:linear-gradient(90deg,var(--green),var(--blue));transition:width .4s ease}
+
+/* LIVES */
+.lives-row{display:flex;gap:4px;align-items:center}
+.life{font-size:16px;transition:all .3s}
+.life.lost{opacity:.2;filter:grayscale(1)}
+
+/* TIME BONUS */
+.time-bonus{display:inline-block;background:var(--yellow-bg);color:var(--yellow);border-radius:6px;padding:2px 10px;font-size:12px;font-weight:600;margin-left:.5rem}
+
+@media(max-width:600px){
+  .ws-wrap{flex-direction:column}
+  .match-cols,.jigsaw-cols{grid-template-columns:1fr}
+  .mode-grid{grid-template-columns:1fr}
+  nav{padding:0 1rem}
+  main{padding:1rem}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-logo">🛡️ <span>HSE</span> Puzzle</div>
+  <div class="nav-score">
+    <div class="badge" id="lives-display" style="display:none"></div>
+    <div class="badge">Score: <strong id="total-score">0</strong></div>
+  </div>
+</nav>
+
+<main id="app"></main>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+const HSE_DATA = [
+  {term:'PPE',def:'Personal Protective Equipment worn by workers to minimize exposure to hazards',hint:'Think hard hats, gloves, hi-vis vests'},
+  {term:'HAZMAT',def:'Hazardous Materials — substances that pose risk to health or environment',hint:'Requires special containment and handling'},
+  {term:'MSDS',def:'Material Safety Data Sheet providing chemical safety information',hint:'Now replaced by SDS under GHS'},
+  {term:'JSA',def:'Job Safety Analysis — identifying hazards before a task begins',hint:'Also known as Job Hazard Analysis (JHA)'},
+  {term:'LOTO',def:'Lockout/Tagout — energy control procedure for maintenance work',hint:'Prevents accidental machine start-up'},
+  {term:'SOP',def:'Standard Operating Procedure — documented set of instructions',hint:'Ensures consistency and compliance'},
+  {term:'TBT',def:'Toolbox Talk — brief safety briefing held before work begins',hint:'Usually 5-15 minutes at the worksite'},
+  {term:'COSHH',def:'Control of Substances Hazardous to Health regulations (UK)',hint:'Requires risk assessment for chemicals'},
+  {term:'RIDDOR',def:'Reporting of Injuries, Diseases and Dangerous Occurrences Regulations',hint:'Legal duty to report to authorities'},
+  {term:'EHS',def:'Environment, Health and Safety — integrated management approach',hint:'Combines environmental and safety duties'},
+  {term:'RISK',def:'Probability of harm combined with the severity of that harm',hint:'Assessed in likelihood × consequence matrix'},
+  {term:'AUDIT',def:'Systematic review to verify compliance with safety standards',hint:'Can be internal or third-party'},
+  {term:'PERMIT',def:'Permit to Work — formal authorisation for high-risk activities',hint:'Used for confined space, hot work, etc.'},
+  {term:'HAZOP',def:'Hazard and Operability Study — structured risk examination',hint:'Common in chemical and process industries'},
+  {term:'SWMS',def:'Safe Work Method Statement for high-risk construction work',hint:'Required by law in many jurisdictions'},
+  {term:'RAM',def:'Risk Assessment Matrix — tool to evaluate and prioritise risks',hint:'Uses colour-coded grid: green/amber/red'},
+  {term:'IMS',def:'Integrated Management System combining ISO standards',hint:'Often includes 9001, 14001 and 45001'},
+  {term:'NORM',def:'Naturally Occurring Radioactive Material found in industry',hint:'Common in oil and gas operations'},
+  {term:'SIF',def:'Serious Injury or Fatality — highest severity safety event',hint:'Key metric in safety culture programs'},
+  {term:'BBS',def:'Behaviour Based Safety — observing and reinforcing safe behaviours',hint:'Focuses on human factors in incidents'},
+];
+
+const PROCEDURES = [
+  {title:'Incident Response Procedure',steps:['Secure the scene immediately','Assess injuries and provide first aid','Notify supervisor and safety officer','Preserve evidence for investigation','Complete incident report form','Identify root cause and contributing factors','Implement corrective and preventive actions','Communicate learnings to all staff']},
+  {title:'Risk Assessment Procedure',steps:['Identify all potential hazards in the area','Determine who might be harmed and how','Evaluate the likelihood of each hazard','Assess the severity of potential consequences','Calculate overall risk level using RAM','Identify and implement appropriate controls','Record findings in risk register','Review and update assessment regularly']},
+  {title:'Emergency Evacuation Procedure',steps:['Activate the nearest fire alarm','Alert all personnel in the area','Close doors to contain fire or hazard','Guide everyone to nearest safe exit','Proceed to designated muster point','Account for all staff and contractors','Contact emergency services (999/112)','Do not re-enter until declared safe']},
+  {title:'Confined Space Entry Procedure',steps:['Obtain valid permit to work','Test atmosphere for oxygen and gases','Set up forced air ventilation system','Assign trained standby person outside','Brief entrant on emergency procedures','Establish continuous communication link','Monitor atmosphere throughout entry','Ensure rescue equipment is on standby']},
+  {title:'Chemical Spill Response',steps:['Alert colleagues and clear the area','Identify the chemical from SDS/MSDS','Don appropriate PPE before approach','Contain spill using absorbent materials','Neutralise if safe and appropriate','Collect waste in sealed labelled container','Dispose via licensed waste contractor','Decontaminate area and equipment thoroughly']},
+];
+
+const DIFFICULTY = {
+  easy:   {label:'Easy',   wsSize:10, wsWords:6,  matchPairs:4, jigsawSteps:5, time:180, lives:5, pointsPerFind:10, timeBonus:true},
+  medium: {label:'Medium', wsSize:12, wsWords:8,  matchPairs:6, jigsawSteps:6, time:120, lives:3, pointsPerFind:15, timeBonus:true},
+  hard:   {label:'Hard',   wsSize:14, wsWords:10, matchPairs:8, jigsawSteps:8, time:90,  lives:2, pointsPerFind:20, timeBonus:true},
+};
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let state = {
+  difficulty: 'medium',
+  totalScore: 0,
+  lives: 3,
+  highScores: JSON.parse(localStorage.getItem('hse_hs') || '[]'),
+  timer: null,
+  timeLeft: 120,
+  gameActive: false,
+};
+
+// ═══════════════════════════════════════════════
+// UTILITIES
+// ═══════════════════════════════════════════════
+const app = document.getElementById('app');
+const totalScoreEl = document.getElementById('total-score');
+const livesEl = document.getElementById('lives-display');
+
+function updateNav(){
+  totalScoreEl.textContent = state.totalScore;
+  const d = DIFFICULTY[state.difficulty];
+  const livesHtml = Array.from({length:d.lives},(_,i)=>`<span class="life${i>=state.lives?' lost':''}">❤️</span>`).join('');
+  livesEl.innerHTML = livesHtml;
+}
+
+function shuffle(arr){ return [...arr].sort(()=>Math.random()-.5); }
+
+function saveHighScore(mode, score, diff){
+  const entry = {mode, score, diff, date: new Date().toLocaleDateString()};
+  state.highScores.unshift(entry);
+  state.highScores = state.highScores.slice(0,9);
+  localStorage.setItem('hse_hs', JSON.stringify(state.highScores));
+}
+
+function startTimer(onTick, onEnd){
+  clearInterval(state.timer);
+  const timerEl = document.getElementById('game-timer');
+  state.timer = setInterval(()=>{
+    state.timeLeft--;
+    onTick(state.timeLeft);
+    if(timerEl){
+      timerEl.textContent = `⏱ ${state.timeLeft}s`;
+      timerEl.className = 'timer-badge' + (state.timeLeft<=10?' danger':state.timeLeft<=30?' warning':'');
+    }
+    if(state.timeLeft<=0){ clearInterval(state.timer); onEnd(); }
+  },1000);
+}
+
+function stopTimer(){ clearInterval(state.timer); }
+
+function calcScore(found, total, timeLeft, d){
+  const base = found * d.pointsPerFind;
+  const time = d.timeBonus ? Math.floor(timeLeft * 0.5) : 0;
+  return base + time;
+}
+
+// ═══════════════════════════════════════════════
+// HOME
+// ═══════════════════════════════════════════════
+function showHome(){
+  stopTimer();
+  state.gameActive = false;
+  livesEl.style.display = 'none';
+  updateNav();
+
+  const d = DIFFICULTY[state.difficulty];
+  const hs = state.highScores.slice(0,5);
+  const medals = ['🥇','🥈','🥉','🏅','🏅'];
+
+  app.innerHTML = `
+  <div class="home-hero">
+    <h1>Master <em>HSE</em> Knowledge</h1>
+    <p>Three puzzle modes to sharpen your Health, Safety &amp; Environment expertise</p>
+    <div class="diff-row">
+      <button class="diff-btn easy${state.difficulty==='easy'?' active':''}" onclick="setDiff('easy')">🟢 Easy</button>
+      <button class="diff-btn medium${state.difficulty==='medium'?' active':''}" onclick="setDiff('medium')">🔵 Medium</button>
+      <button class="diff-btn hard${state.difficulty==='hard'?' active':''}" onclick="setDiff('hard')">🔴 Hard</button>
+    </div>
+  </div>
+
+  <div class="mode-grid">
+    <div class="mode-card word" onclick="initWordSearch()">
+      <span class="mode-icon">🔍</span>
+      <h3>Word Search</h3>
+      <p>Hunt for HSE acronyms hidden across, down and diagonal in the grid</p>
+      <div class="meta">
+        <span class="meta-tag green">${d.wsWords} words</span>
+        <span class="meta-tag blue">${d.wsSize}×${d.wsSize} grid</span>
+        <span class="meta-tag orange">⏱ ${d.time}s</span>
+      </div>
+    </div>
+    <div class="mode-card match" onclick="initMatching()">
+      <span class="mode-icon">🃏</span>
+      <h3>Matching</h3>
+      <p>Connect HSE acronyms to their correct definitions under time pressure</p>
+      <div class="meta">
+        <span class="meta-tag green">${d.matchPairs} pairs</span>
+        <span class="meta-tag blue">❤️ ${d.lives} lives</span>
+        <span class="meta-tag orange">⏱ ${d.time}s</span>
+      </div>
+    </div>
+    <div class="mode-card jigsaw" onclick="initJigsaw()">
+      <span class="mode-icon">🧩</span>
+      <h3>Jigsaw</h3>
+      <p>Reassemble a critical HSE procedure in the correct step-by-step order</p>
+      <div class="meta">
+        <span class="meta-tag green">${d.jigsawSteps} steps</span>
+        <span class="meta-tag purple">Random procedure</span>
+        <span class="meta-tag orange">⏱ ${d.time}s</span>
+      </div>
+    </div>
+  </div>
+
+  ${hs.length ? `
+  <div class="high-scores">
+    <h3>🏆 High Scores</h3>
+    ${hs.map((h,i)=>`
+    <div class="hs-row">
+      <span>${medals[i]} ${h.mode}</span>
+      <span style="color:var(--text2);font-size:12px">${h.diff} · ${h.date}</span>
+      <span class="hs-pts">${h.score} pts</span>
+    </div>`).join('')}
+  </div>` : ''}
+  `;
+}
+
+function setDiff(d){
+  state.difficulty = d;
+  state.lives = DIFFICULTY[d].lives;
+  showHome();
+}
+
+// ═══════════════════════════════════════════════
+// WORD SEARCH
+// ═══════════════════════════════════════════════
+function initWordSearch(){
+  const d = DIFFICULTY[state.difficulty];
+  const SIZE = d.wsSize;
+  const wordCount = d.wsWords;
+  const pool = shuffle(HSE_DATA).slice(0, wordCount);
+  const wordList = pool.map(p=>p.term);
+  const grid = Array.from({length:SIZE},()=>Array(SIZE).fill(''));
+  const placedWords = [];
+  const DIRS = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+
+  function place(word){
+    for(let t=0;t<300;t++){
+      const [dr,dc] = DIRS[Math.floor(Math.random()*DIRS.length)];
+      const r = Math.floor(Math.random()*SIZE);
+      const c = Math.floor(Math.random()*SIZE);
+      let ok=true; const cells=[];
+      for(let i=0;i<word.length;i++){
+        const nr=r+dr*i, nc=c+dc*i;
+        if(nr<0||nr>=SIZE||nc<0||nc>=SIZE){ok=false;break;}
+        if(grid[nr][nc]&&grid[nr][nc]!==word[i]){ok=false;break;}
+        cells.push([nr,nc]);
+      }
+      if(ok){ cells.forEach(([nr,nc],i)=>grid[nr][nc]=word[i]); placedWords.push({word,cells}); return true; }
+    }
+    return false;
+  }
+
+  wordList.forEach(w=>place(w));
+  const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  for(let r=0;r<SIZE;r++) for(let c=0;c<SIZE;c++) if(!grid[r][c]) grid[r][c]=alpha[Math.floor(Math.random()*26)];
+
+  let selecting=false, selStart=null, selCells=[], foundWords=[], foundCells=new Set();
+  let score=0, hintsUsed=0, shownHints=new Set();
+  state.lives = d.lives;
+  state.timeLeft = d.time;
+  livesEl.style.display='flex';
+  updateNav();
+
+  function render(){
+    const allDone = foundWords.length===wordList.length;
+    const progress = foundWords.length/wordList.length*100;
+    app.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <h2>Word Search</h2>
+      <span class="diff-badge ${state.difficulty}">${d.label}</span>
+      <div class="timer-badge" id="game-timer">⏱ ${state.timeLeft}s</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+    <div class="game-msg ${allDone?'success':'info'}">${allDone?'🎉 All words found! Excellent work!':'Click and drag to select letters in any direction'}</div>
+    <div class="ws-wrap">
+      <div class="ws-grid-wrap">
+        <div class="ws-grid" style="grid-template-columns:repeat(${SIZE},30px)" id="wsgrid">
+        ${Array.from({length:SIZE},(_,r)=>Array.from({length:SIZE},(_,c)=>{
+          const key=`${r},${c}`;
+          const isSel=selCells.some(([sr,sc])=>sr===r&&sc===c);
+          const isFound=foundCells.has(key);
+          return `<div class="ws-cell${isSel?' selected':''}${isFound?' found':''}" data-r="${r}" data-c="${c}">${grid[r][c]}</div>`;
+        }).join('')).join('')}
+        </div>
+      </div>
+      <div class="ws-side">
+        <div class="ws-words">
+        ${wordList.map(w=>{
+          const isFound=foundWords.includes(w);
+          const hint=pool.find(p=>p.term===w);
+          return `<div class="ws-word-item${isFound?' found':''}">
+            <span class="check">${isFound?'✓':''}</span>
+            <strong>${w}</strong>
+            ${!isFound && state.difficulty!=='hard' ? `<button class="hint-btn" onclick="showWSHint('${w}')">hint</button>` : ''}
+          </div>
+          ${shownHints.has(w) ? `<div class="ws-hint-box">${hint.hint}</div>` : ''}`;
+        }).join('')}
+        </div>
+        <div style="font-size:12px;color:var(--text3)">Score: <strong style="color:var(--yellow)">${score}</strong> pts${hintsUsed>0?` · ${hintsUsed} hints used`:''}</div>
+      </div>
+    </div>`;
+
+    if(allDone){ stopTimer(); setTimeout(()=>showResult('Word Search', score, foundWords.length, wordList.length), 800); return; }
+    addWSEvents();
+    if(!state.gameActive){ state.gameActive=true; startTimer(()=>{}, ()=>showResult('Word Search',score,foundWords.length,wordList.length)); }
+  }
+
+  window.showWSHint = function(w){ shownHints.add(w); hintsUsed++; score=Math.max(0,score-5); render(); };
+
+  function addWSEvents(){
+    document.querySelectorAll('.ws-cell').forEach(cell=>{
+      cell.addEventListener('mousedown',()=>{
+        selecting=true;
+        selStart=[+cell.dataset.r,+cell.dataset.c];
+        selCells=[[+cell.dataset.r,+cell.dataset.c]];
+        render();
+      });
+      cell.addEventListener('mouseover',()=>{
+        if(!selecting) return;
+        const r=+cell.dataset.r, c=+cell.dataset.c;
+        const [sr,sc]=selStart;
+        const dr=r-sr, dc=c-sc;
+        const len=Math.max(Math.abs(dr),Math.abs(dc));
+        if(len===0){selCells=[[sr,sc]];render();return;}
+        const ndr=dr===0?0:dr/Math.abs(dr), ndc=dc===0?0:dc/Math.abs(dc);
+        if(!(dr===0||dc===0||Math.abs(dr)===Math.abs(dc))) return;
+        selCells=[];
+        for(let i=0;i<=len;i++) selCells.push([sr+ndr*i,sc+ndc*i]);
+        render();
+      });
+    });
+    document.addEventListener('mouseup', checkWSWord, {once:true});
+  }
+
+  function checkWSWord(){
+    selecting=false;
+    const str=selCells.map(([r,c])=>grid[r][c]).join('');
+    const rev=str.split('').reverse().join('');
+    const match=wordList.find(w=>w===str||w===rev);
+    if(match&&!foundWords.includes(match)){
+      foundWords.push(match);
+      selCells.forEach(([r,c])=>foundCells.add(`${r},${c}`));
+      score+=d.pointsPerFind;
+    }
+    selCells=[];
+    render();
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// MATCHING
+// ═══════════════════════════════════════════════
+function initMatching(){
+  const d = DIFFICULTY[state.difficulty];
+  const pool = shuffle(HSE_DATA).slice(0, d.matchPairs);
+  const terms = shuffle(pool.map(p=>({id:p.term,text:p.term,type:'term'})));
+  const defs  = shuffle(pool.map(p=>({id:p.term,text:p.def,type:'def'})));
+  let selected=null, matched=[], score=0, wrong=null, mistakes=0;
+  state.lives = d.lives;
+  state.timeLeft = d.time;
+  livesEl.style.display='flex';
+  updateNav();
+
+  function render(){
+    const allDone = matched.length===pool.length;
+    const progress = matched.length/pool.length*100;
+    app.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <h2>Matching</h2>
+      <span class="diff-badge ${state.difficulty}">${d.label}</span>
+      <div class="timer-badge" id="game-timer">⏱ ${state.timeLeft}s</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+    <div class="game-msg ${allDone?'success':wrong?'error':'info'}">${allDone?'🎉 All pairs matched!':wrong?'❌ Wrong match — try again!':'Select an acronym, then its matching definition'}</div>
+    <div class="match-cols">
+      <div>
+        <div class="match-col-label">Acronyms</div>
+        <div class="match-cards">
+        ${terms.map(t=>{
+          const isMat=matched.includes(t.id);
+          const isSel=selected&&selected.id===t.id&&selected.type==='term';
+          const isWrong=wrong===t.id&&selected&&selected.type==='term';
+          return `<div class="match-card${isSel?' selected':''}${isMat?' matched':''}${isWrong?' wrong':''}" onclick="matchClick('term','${t.id}')">${t.text}</div>`;
+        }).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="match-col-label">Definitions</div>
+        <div class="match-cards">
+        ${defs.map(d2=>{
+          const isMat=matched.includes(d2.id);
+          const isSel=selected&&selected.id===d2.id&&selected.type==='def';
+          const isWrong=wrong===d2.id&&selected&&selected.type==='def';
+          return `<div class="match-card${isSel?' selected':''}${isMat?' matched':''}${isWrong?' wrong':''}" onclick="matchClick('def','${d2.id}')">${d2.text}</div>`;
+        }).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;font-size:12px;color:var(--text3)">Score: <strong style="color:var(--yellow)">${score}</strong> pts · Mistakes: ${mistakes} · Lives: ${state.lives}</div>`;
+
+    if(allDone){ stopTimer(); setTimeout(()=>showResult('Matching',score,matched.length,pool.length),800); return; }
+    if(!state.gameActive){
+      state.gameActive=true;
+      startTimer(()=>{}, ()=>showResult('Matching',score,matched.length,pool.length));
+    }
+    window.matchClick = function(type,id){
+      if(matched.includes(id)) return;
+      if(!selected){ selected={type,id}; render(); return; }
+      if(selected.type===type){ selected={type,id}; render(); return; }
+      if(selected.id===id){
+        matched.push(id); score+=d.pointsPerFind; selected=null; wrong=null; render();
+      } else {
+        wrong=id; mistakes++;
+        state.lives--;
+        updateNav();
+        render();
+        setTimeout(()=>{ wrong=null; selected=null;
+          if(state.lives<=0){ stopTimer(); showResult('Matching',score,matched.length,pool.length); return; }
+          render();
+        },700);
+      }
+    };
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// JIGSAW
+// ═══════════════════════════════════════════════
+function initJigsaw(){
+  const d = DIFFICULTY[state.difficulty];
+  const proc = PROCEDURES[Math.floor(Math.random()*PROCEDURES.length)];
+  const steps = proc.steps.slice(0, d.jigsawSteps);
+  const pieces = shuffle([...steps]);
+  let slots = Array(steps.length).fill(null);
+  let selectedPiece = null;
+  let score = 0, mistakes = 0;
+  state.lives = d.lives;
+  state.timeLeft = d.time;
+  livesEl.style.display='flex';
+  updateNav();
+
+  function render(){
+    const correct = slots.filter((s,i)=>s===steps[i]).length;
+    const allDone = correct===steps.length;
+    const progress = correct/steps.length*100;
+    app.innerHTML = `
+    <div class="game-header">
+      <button class="back-btn" onclick="showHome()">← Back</button>
+      <h2>${proc.title}</h2>
+      <span class="diff-badge ${state.difficulty}">${d.label}</span>
+      <div class="timer-badge" id="game-timer">⏱ ${state.timeLeft}s</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${progress}%"></div></div>
+    <div class="game-msg ${allDone?'success':'info'}">${allDone?'🎉 Procedure assembled correctly!':selectedPiece?`Selected: "${selectedPiece}" — now click a slot`:'Click a piece to select, then click a numbered slot'}</div>
+    <div class="jigsaw-cols">
+      <div>
+        <div class="jigsaw-label">Procedure order (slots)</div>
+        <div class="jigsaw-slots">
+        ${slots.map((s,i)=>{
+          const isCorrect=s===steps[i];
+          const cls=s?(isCorrect?' filled-correct':' filled-wrong'):'';
+          return `<div class="jigsaw-slot${cls}" onclick="jigsawSlotClick(${i})">
+            <span class="slot-num">STEP ${i+1}</span>
+            <span class="slot-text">${s||'— click to place —'}</span>
+          </div>`;
+        }).join('')}
+        </div>
+      </div>
+      <div>
+        <div class="jigsaw-label">Available pieces</div>
+        <div class="jigsaw-pieces">
+        ${pieces.map(p=>{
+          const placed=slots.includes(p);
+          const isSel=selectedPiece===p;
+          return `<div class="jigsaw-piece${placed?' placed':''}${isSel?' selected-piece':''}" onclick="jigsawPieceClick('${p.replace(/'/g,"\\'")}')">${p}</div>`;
+        }).join('')}
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:1rem;font-size:12px;color:var(--text3)">Score: <strong style="color:var(--yellow)">${score}</strong> pts · Correct: ${correct}/${steps.length} · Lives: ${state.lives}</div>`;
+
+    if(allDone){ stopTimer(); setTimeout(()=>showResult('Jigsaw',score,correct,steps.length),800); return; }
+    if(!state.gameActive){
+      state.gameActive=true;
+      startTimer(()=>{}, ()=>showResult('Jigsaw',score,slots.filter((s,i)=>s===steps[i]).length,steps.length));
+    }
+    window.jigsawPieceClick=function(p){ if(slots.includes(p))return; selectedPiece=(selectedPiece===p?null:p); render(); };
+    window.jigsawSlotClick=function(i){
+      if(!selectedPiece) return;
+      const old=slots[i];
+      slots[i]=selectedPiece;
+      selectedPiece=null;
+      if(slots[i]===steps[i]){
+        score+=d.pointsPerFind;
+      } else {
+        mistakes++; state.lives--;
+        updateNav();
+        if(state.lives<=0){ render(); setTimeout(()=>{stopTimer();showResult('Jigsaw',score,slots.filter((s,j)=>s===steps[j]).length,steps.length);},600); return; }
+        setTimeout(()=>{ slots[i]=old||null; render(); },600);
+      }
+      render();
+    };
+  }
+  render();
+}
+
+// ═══════════════════════════════════════════════
+// RESULT SCREEN
+// ═══════════════════════════════════════════════
+function showResult(mode, score, found, total){
+  stopTimer();
+  state.gameActive=false;
+  const d=DIFFICULTY[state.difficulty];
+  const timeBonus = d.timeBonus ? Math.floor(state.timeLeft*0.5) : 0;
+  const finalScore = score + timeBonus;
+  state.totalScore += finalScore;
+  saveHighScore(mode, finalScore, d.label);
+  updateNav();
+
+  const pct=Math.round(found/total*100);
+  const trophy = pct===100?'🏆':pct>=80?'🥇':pct>=60?'🥈':pct>=40?'🥉':'📋';
+  const msg = pct===100?'Perfect score!':pct>=80?'Excellent!':pct>=60?'Good work!':pct>=40?'Keep practising!':'Keep learning!';
+
+  livesEl.style.display='none';
+  app.innerHTML=`
+  <div class="result-screen">
+    <span class="trophy">${trophy}</span>
+    <h2>${msg}</h2>
+    <div class="final-score">${finalScore} pts</div>
+    <p>${found} of ${total} completed on <strong>${d.label}</strong> difficulty</p>
+    <div class="result-grid">
+      <div class="result-stat"><div class="val" style="color:var(--blue)">${score}</div><div class="lbl">Base Score</div></div>
+      <div class="result-stat"><div class="val" style="color:var(--yellow)">+${timeBonus}</div><div class="lbl">Time Bonus</div></div>
+      <div class="result-stat"><div class="val" style="color:var(--green)">${pct}%</div><div class="lbl">Completion</div></div>
+      <div class="result-stat"><div class="val" style="color:var(--text)">${state.timeLeft}s</div><div class="lbl">Time Left</div></div>
+    </div>
+    <div class="result-btns">
+      <button class="btn-primary" onclick="${mode==='Word Search'?'initWordSearch':mode==='Matching'?'initMatching':'initJigsaw'}()">Play Again</button>
+      <button class="btn-secondary" onclick="showHome()">Main Menu</button>
+    </div>
+  </div>`;
+}
+
+// ─── START ──────────────────────────────────────
+showHome();
+</script>
+</body>
+</html>
